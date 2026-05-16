@@ -1,0 +1,121 @@
+{
+  "name":          "microsoft-teams",
+  "version":       "0.1.0",
+  "description":   "Microsoft Teams connector — list teams / channels / chats, create channels, send messages to channels and chats, read message history. Pick the action with the `operation` input. Auth via a workspace `generic` config holding Azure AD app credentials (tenantId, clientId, clientSecret).",
+  "primaryOutput": "result",
+
+  "configRefs": [
+    {
+      "name":        "microsoft-teams",
+      "type":        "generic",
+      "required":    true,
+      "description": "Generic config with tenantId, clientId, clientSecret. Register an app in Azure AD (Entra ID), grant it the appropriate Microsoft Graph application permissions, and create a client secret. See README for the exact permission list."
+    }
+  ],
+
+  "inputSchema": {
+    "type": "object",
+    "required": ["operation"],
+    "properties": {
+      "operation": {
+        "type": "string",
+        "description": "Which Microsoft Graph (Teams) call to run.",
+        "enum": [
+          "team.list",
+          "channel.list",
+          "channel.create",
+          "channel.message.send",
+          "channel.message.list",
+          "chat.list",
+          "chat.message.send",
+          "chat.message.list"
+        ]
+      },
+
+      "config": {
+        "type": "string",
+        "description": "Workspace config name to read credentials from. Default: 'microsoft-teams'."
+      },
+
+      "teamId": {
+        "type": "string",
+        "description": "Microsoft Teams team ID (a GUID). Required for: channel.list / channel.create / channel.message.send / channel.message.list."
+      },
+      "channelId": {
+        "type": "string",
+        "description": "Channel ID (looks like 19:...@thread.tacv2). Required for: channel.message.send / channel.message.list."
+      },
+      "chatId": {
+        "type": "string",
+        "description": "Chat ID. Required for: chat.message.send / chat.message.list."
+      },
+
+      "displayName": {
+        "type": "string",
+        "description": "Channel display name. Required for channel.create."
+      },
+      "description": {
+        "type": "string",
+        "description": "Channel description. Used by channel.create."
+      },
+      "membershipType": {
+        "type": "string",
+        "enum": ["standard", "private", "shared"],
+        "default": "standard",
+        "description": "Channel membership type. Used by channel.create."
+      },
+
+      "message": {
+        "type": "string",
+        "description": "Message body. Used by channel.message.send / chat.message.send. Plain text by default; pass HTML and set contentType='html' for rich formatting (links, bold, lists)."
+      },
+      "contentType": {
+        "type": "string",
+        "enum": ["text", "html"],
+        "default": "text",
+        "description": "Message content type. 'html' lets you use Teams-supported HTML for formatting; 'text' is escaped verbatim."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Optional channel post subject line. Channels only (chats don't have subjects)."
+      },
+      "importance": {
+        "type": "string",
+        "enum": ["normal", "high", "urgent"],
+        "default": "normal",
+        "description": "Message importance. 'high' marks the post; 'urgent' triggers Teams' urgent-message UI."
+      },
+
+      "top": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 20,
+        "description": "Page size for list operations ($top query param)."
+      },
+      "filter": {
+        "type": "string",
+        "description": "OData $filter expression for list operations, e.g. \"displayName eq 'General'\"."
+      },
+
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60000,
+        "default": 20000
+      }
+    }
+  },
+
+  "outputSchema": {
+    "type": "object",
+    "required": ["ok", "operation"],
+    "properties": {
+      "ok":        { "type": "boolean" },
+      "operation": { "type": "string", "description": "Echo of the input operation that ran." },
+      "status":    { "type": "integer", "description": "HTTP status from the underlying Microsoft Graph call." },
+      "result":    { "description": "Operation-specific payload. Array of objects for list ops; the created resource for create / send ops." },
+      "url":       { "type": "string", "description": "Deep-link (when applicable)." }
+    }
+  }
+}
