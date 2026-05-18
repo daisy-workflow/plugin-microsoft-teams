@@ -2,6 +2,7 @@
   "name":          "microsoft-teams",
   "version":       "0.1.0",
   "description":   "Microsoft Teams connector — list teams / channels / chats, create channels, send messages to channels and chats, read message history. Pick the action with the `operation` input. Auth via a workspace `generic` config holding Azure AD app credentials (tenantId, clientId, clientSecret).",
+  "ui":            { "category": "communication", "icon": "microsoft-teams" },
   "primaryOutput": "result",
 
   "configRefs": [
