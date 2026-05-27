@@ -1,4 +1,4 @@
-# Microsoft Teams plugin for Daisy-workflow
+# Microsoft Teams plugin for Daisy AI Orchestrator
 
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-Image-blue?logo=docker)](https://hub.docker.com/repository/docker/vivek13186/daisy-plugin-microsoft-teams)
